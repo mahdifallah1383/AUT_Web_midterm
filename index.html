@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وضعیت آب و هوا</title>
+    <!-- Load Vazirmatn from Google Fonts with a local fallback. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Page header and temperature unit toggle. -->
+    <header class="page-header">
+        <div class="brand">
+            <span class="brand-icon" aria-hidden="true">☀</span>
+            <div><h1>وضعیت آب و هوا</h1></div>
+        </div>
+        <button id="unit-toggle" type="button" aria-label="تغییر یکای دما"><span data-unit="C" class="active">C</span><span data-unit="F">F</span></button>
+    </header>
+
+    <main>
+        <!-- Search form -->
+        <section id="search-section">
+            <p class="section-description">نام شهر را به فارسی یا انگلیسی بنویسید.</p>
+            <form id="search-form" novalidate>
+                <input type="search" id="city-input" name="city" placeholder="نام شهر" aria-label="نام شهر" required>
+                <button type="submit">جستجو</button>
+            </form>
+            <!-- Inline validation and request progress messages -->
+            <p id="search-error" role="alert" hidden></p>
+            <p id="request-status" role="status" aria-live="polite" hidden></p>
+
+            <!-- Up to five recent cities -->
+            <div id="recent-cities">
+                <h3>شهرهای اخیر</h3>
+                <ul id="recent-cities-list"></ul>
+                <template id="recent-city-template">
+                    <li><button type="button" class="recent-city-button"></button></li>
+                </template>
+            </div>
+        </section>
+
+        <!-- City selection -->
+        <section id="city-selection" hidden>
+            <h2>انتخاب شهر</h2>
+            <ul id="city-results"></ul>
+            <!-- Template for each search result. -->
+            <template id="city-result-template">
+                <li>
+                    <button type="button" class="city-result">
+                        <span class="city-name"></span>
+                        <span class="province-name"></span>
+                        <span class="country-name"></span>
+                    </button>
+                </li>
+            </template>
+        </section>
+        <!-- No-results message -->
+        <p id="no-results" role="status" hidden>شهری با این نام پیدا نشد</p>
+
+        <!-- Main current-weather card -->
+        <section id="current-weather" hidden>
+            <h2>هوای فعلی</h2>
+            <!-- Keep the cache age and stale-data label beside the weather -->
+            <p id="weather-status" role="status" aria-live="polite" hidden></p>
+            <article class="weather-card">
+                <!-- Separate the main temperature from supporting measurements -->
+                <div class="weather-overview">
+                    <div class="weather-location">
+                        <p class="weather-eyebrow">همین حالا در</p>
+                        <h3><span id="current-city"></span><span id="current-country"></span></h3>
+                        <div class="weather-condition">
+                            <span id="current-icon" role="img" aria-label="وضعیت هوا"></span>
+                            <span id="current-description"></span>
+                        </div>
+                    </div>
+                    <p class="temperature-display"><span class="visually-hidden">دمای فعلی:</span><span id="current-temperature"></span><span class="temperature-unit">°C</span></p>
+                </div>
+                <div class="weather-details">
+                    <p><span class="metric-label">دمای احساسی</span><strong><span id="feels-like"></span> <span class="temperature-unit">°C</span></strong></p>
+                    <p><span class="metric-label">رطوبت هوا</span><strong><span id="humidity"></span>٪</strong></p>
+                    <p><span class="metric-label">سرعت باد</span><strong><span id="wind-speed"></span> <span id="wind-unit">km/h</span></strong></p>
+                </div>
+            </article>
+        </section>
+
+        <!-- Seven-day forecast -->
+        <section id="forecast" hidden>
+            <h2>پیش‌بینی 7 روز آینده</h2>
+            <div id="forecast-list" class="forecast-list">
+                <!-- Day 1 card. -->
+                <article class="forecast-card" data-day="0">
+                    <h3 class="day-name">امروز</h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 2 card. -->
+                <article class="forecast-card" data-day="1">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 3 card. -->
+                <article class="forecast-card" data-day="2">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 4 card. -->
+                <article class="forecast-card" data-day="3">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 5 card. -->
+                <article class="forecast-card" data-day="4">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 6 card. -->
+                <article class="forecast-card" data-day="5">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+                <!-- Day 7 card. -->
+                <article class="forecast-card" data-day="6">
+                    <h3 class="day-name"></h3>
+                    <span class="weather-icon" role="img" aria-label="وضعیت هوا"></span>
+                    <p>بیشترین دما: <span class="max-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>کمترین دما: <span class="min-temperature"></span> <span class="temperature-unit">°C</span></p>
+                    <p>احتمال بارش: <span class="precipitation-probability"></span>٪</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
